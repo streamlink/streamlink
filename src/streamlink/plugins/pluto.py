@@ -143,42 +143,61 @@ class Pluto(Plugin):
         )
 
     def _get_series_metadata(self) -> dict:
-        data = self._graphql_request(
-            "https://pluto.tv/api/tn/hubs/graphql/",
-            "FullEpisodesData",
-            {"tnPersistedDocumentHash": "c42c1d0736825cd1f43e28b71dfa6f4955a1b3003a92e42edf99fcae885ea1fe"},
+        episode_id = self.match["id_e"]
+        show_id = self.match["id_s"]
+
+        schema = validate.Schema(
+            validate.parse_json(),
             {
-                "showId": self.match["id_s"],
-                "apiRawContentId": None,
-                "withApiRaw": False,
-                "episodeId": self.match["id_e"],
-            },
-            schema=validate.Schema(
-                validate.parse_json(),
-                {
-                    "data": {
-                        "fullEpisodes": validate.none_or_all(
-                            {
-                                "episodes": [
-                                    {
-                                        "contentId": str,
-                                        validate.optional("seriesTitle"): str,
-                                        validate.optional("genre"): str,
-                                        validate.optional("title"): str,
-                                    },
-                                ],
-                            },
-                            validate.get("episodes"),
-                            validate.filter(lambda x: x.get("contentId") == self.match["id_e"]),
-                            validate.get(0),
-                        ),
-                    },
+                "data": {
+                    "fullEpisodes": validate.none_or_all(
+                        {
+                            "availableSeasonNums": [str],
+                            "episodes": [
+                                {
+                                    "contentId": str,
+                                    validate.optional("seriesTitle"): str,
+                                    validate.optional("genre"): str,
+                                    validate.optional("title"): str,
+                                },
+                            ],
+                        },
+                    ),
                 },
-                validate.get(("data", "fullEpisodes")),
-            ),
+            },
+            validate.get(("data", "fullEpisodes")),
         )
-        log.debug("_get_series_metadata: %s", data)
-        return data or {}
+
+        def _fetch_season(season_num):
+            return self._graphql_request(
+                "https://pluto.tv/api/tn/hubs/graphql/",
+                "PaginatedFullEpisodesData",
+                {"tnPersistedDocumentHash": "fa8c6e267e045a7ba8fa078c0dece53667c2f7f22c1d1426aacd1aaca88deddb"},
+                {
+                    "showId": show_id,
+                    "seasonNum": str(season_num),
+                    "begin": 0,
+                },
+                schema=schema,
+            )
+
+        first = _fetch_season(1)
+        if not first:
+            return {}
+
+        seasons = first.get("availableSeasonNums", ["1"])
+
+        for sn in seasons:
+            data = first if sn == "1" else _fetch_season(sn)
+            if not data:
+                continue
+            for ep in data.get("episodes", []):
+                if ep.get("contentId") == episode_id:
+                    log.debug("_get_series_metadata: %s (season %s)", ep, sn)
+                    return ep
+
+        log.warning("Episode %s not found in any season of show %s", episode_id, show_id)
+        return {}
 
     def _resolve_channel_origin_id(self, origin_id):
         return self._graphql_request(
