@@ -115,7 +115,7 @@ typing = [
   { include-group = "docs" },
   { include-group = "script" },
   # tools and typing dependencies
-  "ty ==0.0.106",
+  "ty ==1.0.0",
   "mypy[faster-cache] ==2.4.1",
   "typing-extensions >=4.0.0",
   # dependency overrides
