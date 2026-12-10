@@ -317,7 +317,7 @@ class Kick(Plugin):
             self.url,
             schema=validate.Schema(
                 validate.parse_html(),
-                validate.xml_xpath_string(".//script[contains(text(),'channel_id')][1]/text()"),
+                validate.xml_xpath_string("..//script[contains(text(),'channel_id')][1]/text()"),
                 validate.none_or_all(
                     validate.nextjs_inline_rsc(),
                     validate.transform(lambda data: next(search_dict(data, "channel_id"), None)),
