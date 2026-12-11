@@ -1885,11 +1885,11 @@ wheels = [
 
 [[package]]
 name = "shtab"
-version = "1.13.0"
+version = "1.14.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/ff/dd/e58588cf2d02266d504f4399979740b8b2b61fbd7719a89578afaa6558a3/shtab-1.13.0.tar.gz", hash = "sha256:0a5be9d7ab2b4549e9a38252abcd5ecf5ec6813ecd80c6b06fa851bff55a5085", size = 67655, upload-time = "2026-10-21T11:23:57.266Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a7/b1/ba6b6acb7c792d9eff507525a48b1c50c8d3bac5dd44c6f68ddc6782e05d/shtab-1.14.1.tar.gz", hash = "sha256:b05d36b83f4ac8887efae49c722f4feaa5b5529c700c365646ed78975cedd17b", size = 71735, upload-time = "2026-12-03T18:35:52.448Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6a/a6/2179498fd9d8a25ce1ae049f434442aa4d7bae2361bbac62eeb19107be8e/shtab-1.13.0-py3-none-any.whl", hash = "sha256:cdf7543fc1888dd131320917f3ba9643d8f1a77d406114a09d5a31f76274c7d9", size = 22887, upload-time = "2026-10-21T11:23:55.654Z" },
+    { url = "https://files.pythonhosted.org/packages/65/43/aee7d5d695f6420b6152f9502f5b31c4d52bd115ae6cb36b93df429f6dbe/shtab-1.14.1-py3-none-any.whl", hash = "sha256:5cf3e392728bce92f09ff508ca37d7ef3d0e22dc91301bb5c1bf72339acd4177", size = 23323, upload-time = "2026-12-03T18:35:50.953Z" },
 ]
 
 [[package]]
