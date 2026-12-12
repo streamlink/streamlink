@@ -658,8 +658,12 @@ class TestOpen:
         muxer_args: dict,
         expected: list,
     ):
+        class FakeStreamIO(StreamIO):
+            def read(self, size: int = -1, /) -> bytes:  # pragma: no cover
+                return b""
+
         session.options.update(options)
-        streamio = FFMPEGMuxer(session, *(StreamIO() for _ in range(3)), **muxer_args)
+        streamio = FFMPEGMuxer(session, *(FakeStreamIO() for _ in range(3)), **muxer_args)
 
         streamio.open()
         assert popen.call_args_list == [
