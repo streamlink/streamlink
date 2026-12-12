@@ -353,7 +353,7 @@ class SegmentedStreamReader(StreamIO, Generic[TSegment, TResult]):
 
         super().close()
 
-    def read(self, size: int) -> bytes:
+    def read(self, size: int = -1, /) -> bytes:
         return self.buffer.read(
             size,
             block=self.writer.is_alive(),

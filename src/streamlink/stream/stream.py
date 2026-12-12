@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 import json
+from abc import abstractmethod
 from typing import TYPE_CHECKING
 
 from streamlink.logger import getLogger
@@ -69,7 +70,9 @@ class Stream:
 
 
 class StreamIO(io.IOBase):
-    pass
+    @abstractmethod
+    def read(self, size: int = -1, /) -> bytes:
+        raise NotImplementedError
 
 
 __all__ = ["Stream", "StreamIO"]

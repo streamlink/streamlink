@@ -50,8 +50,7 @@ class FakeStream(_TestableWithHandshake, StreamIO):
         super().__init__()
         self.data: deque[bytes | Callable[[], bytes]] = deque()
 
-    # noinspection PyUnusedLocal
-    def read(self, *args):
+    def read(self, *_):
         with self.handshake():
             if not self.data:
                 return b""

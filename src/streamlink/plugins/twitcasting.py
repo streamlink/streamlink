@@ -172,7 +172,7 @@ class TwitCastingReader(StreamIO):
         self.wsclient.close()
         self.buffer.close()
 
-    def read(self, size):
+    def read(self, size: int = -1, /) -> bytes:
         return self.buffer.read(
             size,
             block=self.wsclient.is_alive(),

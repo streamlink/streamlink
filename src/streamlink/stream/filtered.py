@@ -20,21 +20,22 @@ class FilteredStream(StreamIO):
         self._event_filter.set()
         super().__init__(*args, **kwargs)
 
-    def read(self, *args, **kwargs) -> bytes:
-        read = super().read
+    def read(self, size: int = -1, /) -> bytes:
+        read = super().read  # type: ignore[safe-super]
         while True:
             try:
-                return read(*args, **kwargs)
+                return read(size)
             except OSError:
                 # wait indefinitely until filtering ends
                 self._event_filter.wait()
                 if self.buffer.closed:
-                    return b""
+                    break
                 # if data is available, try reading again
                 if self.buffer.length > 0:
                     continue
                 # raise if not filtering and no data available
                 raise
+        return b""
 
     def close(self) -> None:
         super().close()
