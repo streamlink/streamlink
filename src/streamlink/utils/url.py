@@ -142,7 +142,7 @@ def update_qsd(url, qsd=None, remove=None, keep_blank_values=True, safe="", quot
     # remove keys before updating, but leave updated keys untouched
     for key in remove:
         if key not in qsd:
-            del current_qsd[key]
+            current_qsd.pop(key, None)
 
     # and update the query string
     for key, value in qsd.items():
