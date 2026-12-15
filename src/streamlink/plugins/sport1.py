@@ -12,9 +12,7 @@ from streamlink.stream.hls import HLSStream
 from streamlink.stream.http import HTTPStream
 
 
-@pluginmatcher(
-    re.compile(r"https?://www\.sport1\.de/tv-video/(?:tv|stream|video)"),
-)
+@pluginmatcher(re.compile(r"https?://(?:www\.)?sport1\.de/"))
 class Sport1(Plugin):
     _schema_player = validate.Schema(
         validate.parse_html(),
