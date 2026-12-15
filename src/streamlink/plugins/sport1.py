@@ -2,6 +2,9 @@
 $description sport1 live TV and videos
 $url sport1.de
 $type live, vod
+$metadata id
+$metadata category
+$metadata title
 """
 
 import re
@@ -25,6 +28,13 @@ class Sport1(Plugin):
     _schema_video_data = validate.Schema(
         validate.parse_json(),
         {
+            validate.optional("id"): validate.any(str, None),
+            validate.optional("title"): validate.any(str, None),
+            validate.optional("headlineEditorial"): validate.any(str, None),
+            validate.optional("tracking"): validate.none_or_all(
+                {validate.optional("sport"): validate.any(str, None)},
+                validate.get("sport"),
+            ),
             "transformations": [
                 {
                     "height": int,
@@ -32,7 +42,7 @@ class Sport1(Plugin):
                 },
             ],
         },
-        validate.get("transformations"),
+        validate.union_get("id", "title", "headlineEditorial", "tracking", "transformations"),
     )
 
     def _get_streams(self):
@@ -51,7 +61,8 @@ class Sport1(Plugin):
         if not video_data or video_data == "[]":
             return
 
-        sources = self._schema_video_data.validate(video_data)
+        self.id, title, editorial_title, self.category, sources = self._schema_video_data.validate(video_data)
+        self.title = title or editorial_title
 
         return {f"{source['height']}p": HTTPStream(self.session, source["streamingUrl"]) for source in sources}
 
