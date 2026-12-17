@@ -36,7 +36,7 @@ def build_stream(params: dict, wrap: bool = False):
     else:
         stream = orig
 
-    setattr(stream, "isatty", lambda: isatty)  # ruff: ignore[set-attr-with-constant]
+    setattr(stream, "isatty", lambda: isatty)  # ruff: ignore[setattr-with-constant]
     if closed:
         stream.close()
 

@@ -126,10 +126,9 @@ class AdultSwim(Plugin):
         else:
             raise PluginError("Failed to get json_data")
 
-        for video in videos:
-            if "slug" in videos[video]:
-                if slug == videos[video]["slug"] and "id" in videos[video]:
-                    return videos[video]["id"]
+        for video in videos.values():
+            if video.get("slug") == slug and "id" in video:
+                return video["id"]
 
     def _get_token(self, path):
         res = self.session.http.get(self.url)

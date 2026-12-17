@@ -717,12 +717,12 @@ def pluginargument(
     nargs: int | Literal["?", "*", "+"] | None = None,
     const: Any = None,
     default: Any = None,
-    type: str | Callable[[Any], _TChoices | Any] | None = None,  # ruff: ignore[builtin-argument-shadowing]
+    type: str | Callable[[Any], _TChoices | Any] | None = None,  # ruff: ignore[builtin-parameter-shadowing]
     type_args: list | tuple | None = None,
     type_kwargs: Mapping[str, Any] | None = None,
     choices: _TChoices | None = None,
     required: bool = False,
-    help: str | None = None,  # ruff: ignore[builtin-argument-shadowing]
+    help: str | None = None,  # ruff: ignore[builtin-parameter-shadowing]
     metavar: str | list[str] | tuple[str, ...] | None = None,
     dest: str | None = None,
     requires: str | list[str] | tuple[str, ...] | None = None,

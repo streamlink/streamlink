@@ -859,7 +859,7 @@ def setup_streamlink():
 
 
 def log_root_warning():
-    if hasattr(os, "geteuid"):  # pragma: no branch
+    if hasattr(os, "geteuid"):  # ruff: ignore[collapsible-if]  # pragma: no branch
         if os.geteuid() == 0:
             log.info("streamlink is running as root! Be careful!")
 

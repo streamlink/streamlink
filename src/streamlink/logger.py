@@ -242,7 +242,7 @@ def basicConfig(
     *,
     filename: str | Path | None = None,
     filemode: str = "a",
-    format: str = FORMAT_BASE,  # ruff: ignore[builtin-argument-shadowing]
+    format: str = FORMAT_BASE,  # ruff: ignore[builtin-parameter-shadowing]
     datefmt: str = FORMAT_DATE,
     style: Literal["%", "{", "$"] = FORMAT_STYLE,
     level: str | None = None,

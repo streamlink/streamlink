@@ -77,7 +77,7 @@ class ConsoleOutputStream(StreamWrapper):
             if self._stream.closed:
                 raise ValueError("I/O operation on closed file.")
 
-            if type(s) is not ConsoleStatusMessage:
+            if type(s) is not ConsoleStatusMessage:  # ruff: ignore[collapsible-if]
                 if lines := "".join(self._get_lines(s)):
                     written = self._stream.write(lines)
 

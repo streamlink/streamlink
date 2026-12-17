@@ -108,7 +108,7 @@ test = [
   "freezegun >=1.5.0",
 ]
 lint = [
-  "ruff ==0.17.5",
+  "ruff ==0.17.8",
 ]
 typing = [
   { include-group = "test" },
@@ -319,17 +319,17 @@ select = [
 ]
 ignore = [
   "async-function-with-timeout",
-  "blind-except",
+  "catch-exception-or-base-exception",
   "builtin-attribute-shadowing",
   "compare-to-empty-string",
   "escape-sequence-in-docstring",
   "explicit-string-concatenation",
-  "math-constant",
-  "missing-f-string-syntax",
+  "hardcoded-math-constant",
+  "possibly-missing-f-string-prefix",
   "missing-trailing-comma",  # already covered by ruff's formatter
-  "parenthesize-chained-operators",
-  "raise-vanilla-class",
-  "redefined-loop-name",
+  "unclear-boolean-precedence",
+  "raise-exception-or-base-exception",
+  "redefined-for-or-with-target",
   "return-in-generator",
   "stdlib-module-shadowing",
   "subclass-builtin",
