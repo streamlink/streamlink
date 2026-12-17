@@ -104,7 +104,7 @@ class RingBuffer(Buffer):
         return data
 
     def read(self, size=-1, block=True, timeout=None):
-        if block and not self.closed:
+        if block and not self.closed:  # ruff: ignore[collapsible-if]
             if not self.event_used.wait(timeout) and self.length == 0:
                 raise OSError("Read timeout")
 
