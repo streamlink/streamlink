@@ -11,10 +11,12 @@ $metadata title
 """
 
 import re
+from contextlib import suppress
 
 from streamlink.logger import getLogger
 from streamlink.plugin import Plugin, PluginError, pluginmatcher
 from streamlink.plugin.api import validate
+from streamlink.stream.dash import DASHStream
 from streamlink.stream.hls import HLSStream
 from streamlink.stream.http import HTTPStream
 
@@ -128,14 +130,24 @@ class VKvideolive(Plugin):
 
         self.id, streams = streamdata
 
-        if not vod:
-            for streamtype, streamurl in streams:
-                if streamurl and streamtype == "live_hls":
-                    yield from HLSStream.parse_variant_playlist(self.session, streamurl).items()
-        else:
-            for streamtype, streamurl in streams:
-                if streamurl and streamtype in self._WEIGHTS:
-                    yield streamtype, HTTPStream(self.session, streamurl)
+        if vod:
+            return {
+                streamtype: HTTPStream(self.session, streamurl)
+                for streamtype, streamurl in streams
+                if streamurl and streamtype in self._WEIGHTS
+            }
+
+        for streamtype, streamurl in streams:
+            if not streamurl or streamtype not in ("live_hls", "live_playback_hls", "live_ondemand_hls"):
+                continue
+            with suppress(Exception):
+                return HLSStream.parse_variant_playlist(self.session, streamurl)
+
+        for streamtype, streamurl in streams:
+            if not streamurl or streamtype not in ("live_dash", "live_playback_dash", "live_ondemand_dash"):
+                continue
+            with suppress(Exception):
+                return DASHStream.parse_manifest(self.session, streamurl)
 
 
 __plugin__ = VKvideolive
