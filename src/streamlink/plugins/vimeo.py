@@ -146,10 +146,10 @@ class VimeoAPI:
         validate.transform(lambda d: VimeoAPIResponseStreamData(*d)),
     )
 
-    def _get_player_config(self):
+    def _get_player_config(self, url: str | None = None):
         log.debug("Getting config from the player HTML")
         return self.session.http.get(
-            self.url,
+            url or self.url,
             headers={"Sec-GPC": "1"},
             schema=validate.Schema(
                 validate.parse_html(),
@@ -176,7 +176,7 @@ class VimeoAPI:
             ),
         )
 
-    def _get_config_url(self):
+    def _get_player_url(self):
         jwt, api_url = self.session.http.get(
             self.VIEWER_URL,
             acceptable_status=(200, 403),
@@ -208,17 +208,18 @@ class VimeoAPI:
         if not uri:
             return
 
-        player_config_url = urljoin(update_scheme("https://", api_url), uri)
+        # apiUrl can include a path (e.g. "vimeo.com/api/v3"), so don't let the absolute URI replace it
+        video_api_url = urljoin(f"{update_scheme('https://', api_url).rstrip('/')}/", uri.lstrip("/"))
         return self.session.http.get(
-            player_config_url,
-            params={"fields": "config_url"},
+            video_api_url,
+            params={"fields": "player_embed_url"},
             headers={"Authorization": f"jwt {jwt}"},
             schema=validate.Schema(
                 validate.parse_json(),
                 validate.any(
                     validate.all(
-                        {"config_url": validate.url()},
-                        validate.get("config_url"),
+                        {"player_embed_url": validate.url()},
+                        validate.get("player_embed_url"),
                     ),
                     validate.transform(lambda _: None),
                 ),
@@ -248,14 +249,11 @@ class VimeoAPI:
         if self.player:
             return self._get_player_config()
 
-        config_url = ""
-        if self.event is not None:
-            config_url = self._get_config_url_event(self.event)
-        if not config_url:
-            config_url = self._get_config_url()
-
-        if config_url:
+        if self.event is not None and (config_url := self._get_config_url_event(self.event)):
             return self._get_stream_config(config_url)
+
+        if player_url := self._get_player_url():
+            return self._get_player_config(player_url)
 
         video_id = urlparse(self.url).path.split("/")[-1]
         if data := self._get_stream_config(self.PLAYER_CONFIG_URL.format(id=video_id)):
