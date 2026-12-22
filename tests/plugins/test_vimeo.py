@@ -6,6 +6,7 @@ class TestPluginCanHandleUrlVimeo(PluginCanHandleUrl):
     __plugin__ = Vimeo
 
     should_match_groups = [
+        (("default", "https://vimeo.com/22439234"), {}),
         (("default", "https://vimeo.com/491302685"), {}),
         (("default", "https://vimeo.com/channels/music/176894130"), {}),
         (("default", "https://vimeo.com/ondemand/worldoftomorrow3/467204924"), {}),
