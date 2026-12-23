@@ -65,7 +65,9 @@ class NamedPipePosix(NamedPipeBase):
         self.fifo = self.path.open(self.mode)
 
     def write(self, data):
-        return self.fifo.write(data)  # type: ignore
+        written = self.fifo.write(data)  # type: ignore
+        self.fifo.flush()  # type: ignore
+        return written
 
     def close(self):
         try:

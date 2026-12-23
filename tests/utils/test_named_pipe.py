@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import threading
 from typing import TYPE_CHECKING
 from unittest.mock import Mock, call
@@ -142,6 +143,34 @@ class TestNamedPipePosix:
         assert not reader.is_alive()
         assert reader.error is None
         assert reader.data == b"foobar"
+
+    def test_write_not_buffered(self):
+        pipe = NamedPipePosix()
+        received = []
+        opened = threading.Event()
+        got_data = threading.Event()
+
+        def read():
+            fd = os.open(pipe.path, os.O_RDONLY)
+            opened.set()
+            try:
+                while data := os.read(fd, 65536):
+                    received.append(data)
+                    got_data.set()
+            finally:
+                os.close(fd)
+
+        reader = threading.Thread(target=read, daemon=True)
+        reader.start()
+        pipe.open()
+        opened.wait(4)
+        # less than any write buffer size: must reach the reader without closing the pipe
+        assert pipe.write(b"foo") == 3
+        assert got_data.wait(4)
+        assert b"".join(received) == b"foo"
+        pipe.close()
+        reader.join(4)
+        assert not reader.is_alive()
 
 
 @pytest.mark.windows_only()
