@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import threading
+from contextlib import closing
 from typing import TYPE_CHECKING
 from unittest.mock import Mock, call
 
@@ -88,6 +89,11 @@ class TestNamedPipe:
 
 @pytest.mark.posix_only()
 class TestNamedPipePosix:
+    @pytest.fixture()
+    def pipe(self):
+        with closing(NamedPipePosix()) as pipe:
+            yield pipe
+
     def test_export(self):
         assert NamedPipe is NamedPipePosix
 
@@ -98,20 +104,18 @@ class TestNamedPipePosix:
             NamedPipePosix()
         assert mock_mkfifo.call_args[0][1:] == (0o660,)
 
-    def test_close_before_open(self):
-        pipe = NamedPipePosix()
+    def test_close_before_open(self, pipe: NamedPipePosix):
         assert pipe.path.is_fifo()
         pipe.close()
         assert not pipe.path.is_fifo()
         # closing twice doesn't raise
         pipe.close()
 
-    def test_close_error(self, monkeypatch: pytest.MonkeyPatch):
+    def test_close_error(self, monkeypatch: pytest.MonkeyPatch, pipe: NamedPipePosix):
         mock_fd_close = Mock(side_effect=OSError)
         mock_fd = Mock(close=mock_fd_close)
         monkeypatch.setattr("pathlib.Path.open", Mock(return_value=mock_fd))
 
-        pipe = NamedPipePosix()
         assert pipe.path.is_fifo()
         pipe.open()
         assert mock_fd_close.call_args_list == []
@@ -121,15 +125,12 @@ class TestNamedPipePosix:
         assert mock_fd_close.call_args_list == [call()]
         assert not pipe.path.is_fifo()
 
-    def test_write_before_open(self):
-        pipe = NamedPipePosix()
+    def test_write_before_open(self, pipe: NamedPipePosix):
         assert pipe.path.is_fifo()
         with pytest.raises(AttributeError):
             pipe.write(b"foo")
-        pipe.close()
 
-    def test_named_pipe(self):
-        pipe = NamedPipePosix()
+    def test_named_pipe(self, pipe: NamedPipePosix):
         assert pipe.path.is_fifo()
         reader = ReadNamedPipeThreadPosix(pipe)
         reader.start()
@@ -144,8 +145,7 @@ class TestNamedPipePosix:
         assert reader.error is None
         assert reader.data == b"foobar"
 
-    def test_write_not_buffered(self):
-        pipe = NamedPipePosix()
+    def test_write_not_buffered(self, pipe: NamedPipePosix):
         received = []
         opened = threading.Event()
         got_data = threading.Event()
