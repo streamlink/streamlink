@@ -2399,11 +2399,11 @@ wheels = [
 
 [[package]]
 name = "types-docutils"
-version = "0.23.0.20261107"
+version = "0.23.2.20261219"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/5f/80/d19724558bad27983fa500f0e44f159e97031bbc842207995b66480baa21/types_docutils-0.23.0.20261107.tar.gz", hash = "sha256:9bb297fc33fe0f606c883217779a4f532ee023d7da852dcc244513c0f100228a", size = 58673, upload-time = "2026-11-07T07:55:19.171Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/15/12/517cb9545ffda2d148520cb84cf1aa8506e2f728c4761e53a4bb3836dc95/types_docutils-0.23.2.20261219.tar.gz", hash = "sha256:a8ea34e3edaaa7f836cb666bf44cd41c30127a655cd398e69be0418bb7ba0c8f", size = 59193, upload-time = "2026-12-19T07:08:34.974Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/9e/26/5ffc9517119f08e530509af6296c6e8fff36176ef479ddb8f765fdfee8fd/types_docutils-0.23.0.20261107-py3-none-any.whl", hash = "sha256:47def8a8c78bff72d6aa86a6daaa0a49ef3911e1f538f911f1bbd8006f3e196e", size = 92176, upload-time = "2026-11-07T07:55:18.144Z" },
+    { url = "https://files.pythonhosted.org/packages/7b/eb/8d8ed72a5feac8369580b1ea281e3e56dfb0dbbff4392c4b9eff82d68656/types_docutils-0.23.2.20261219-py3-none-any.whl", hash = "sha256:161a0c3d190dab50f796ab121637b2211caeaa0d9eed01bce5d52be8d5595ff3", size = 92219, upload-time = "2026-12-19T07:08:33.886Z" },
 ]
 
 [[package]]
