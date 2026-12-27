@@ -66,6 +66,40 @@ class TikTok(Plugin):
 
         return super().stream_weight(stream)
 
+    _SCHEMA_LIVE_ROOM = validate.Schema(
+        {
+            "liveRoom": {
+                "status": int,
+                validate.optional("streamId"): str,
+                "title": str,
+                validate.optional("streamData"): validate.all(
+                    {
+                        "pull_data": {
+                            "stream_data": str,
+                        },
+                    },
+                    validate.get(("pull_data", "stream_data")),
+                ),
+                validate.optional("hevcStreamData"): validate.all(
+                    {
+                        "pull_data": {
+                            "stream_data": str,
+                        },
+                    },
+                    validate.get(("pull_data", "stream_data")),
+                ),
+            },
+        },
+        validate.get("liveRoom"),
+        validate.union_get(
+            "status",
+            "streamId",
+            "title",
+            "streamData",
+            "hevcStreamData",
+        ),
+    )
+
     _SCHEMA_STREAM_DATA = validate.Schema(
         validate.none_or_all(
             str,
@@ -148,71 +182,69 @@ class TikTok(Plugin):
 
         return data
 
-    def _get_streams_live(self):
-        self.author = author = self.match["channel"]
-
-        data = self._query_api(
+    def _query_api_live(self):
+        if not self.author:
+            return
+        return self._query_api(
             self._URL_API_LIVE,
             params={
                 "aid": 1988,
                 "sourceType": 54,
                 "staleTime": 600000,
-                "uniqueId": author.lower(),
+                "uniqueId": self.author.lower(),
             },
             headers={
                 "Referer": self.url,
             },
+            schema=self._SCHEMA_LIVE_ROOM,
+        )
+
+    def _get_live_data(self):
+        return self.session.http.get(
+            self.url,
             schema=validate.Schema(
-                {
-                    "liveRoom": {
-                        "status": int,
-                        validate.optional("streamId"): str,
-                        "title": str,
-                        validate.optional("streamData"): validate.all(
-                            {
-                                "pull_data": {
-                                    "stream_data": str,
-                                },
-                            },
-                            validate.get(("pull_data", "stream_data")),
-                        ),
-                        validate.optional("hevcStreamData"): validate.all(
-                            {
-                                "pull_data": {
-                                    "stream_data": str,
-                                },
-                            },
-                            validate.get(("pull_data", "stream_data")),
-                        ),
+                validate.parse_html(),
+                validate.xml_xpath_string(".//script[@id='SIGI_STATE'][1]/text()"),
+                validate.none_or_all(
+                    validate.parse_json(),
+                    {
+                        "LiveRoom": {
+                            "liveRoomUserInfo": self._SCHEMA_LIVE_ROOM,
+                        },
                     },
-                },
-                validate.get("liveRoom"),
-                validate.union_get(
-                    "status",
-                    "streamId",
-                    "title",
-                    "streamData",
-                    "hevcStreamData",
+                    validate.get(("LiveRoom", "liveRoomUserInfo")),
                 ),
             ),
         )
-        if not data:
-            return
 
-        status, self.id, self.title, stream_data, hevc_stream_data = data
-        if status == self._STATUS_OFFLINE:
-            log.info("The channel is currently offline")
-            return
+    def _get_streams_live(self):
+        self.author = self.match["channel"]
 
-        seen = set()
-        for quality, stream in [
-            *self._get_stream_data(stream_data, "h264"),
-            *self._get_stream_data(hevc_stream_data, "h265"),
+        # retrieve data from the request URL first, then fall back to the API,
+        # but only if the channel isn't flagged as offline or if no streams were already found
+        for retrieve_data in [
+            self._get_live_data,
+            self._query_api_live,
         ]:
-            if quality in seen:
+            if not (data := retrieve_data()):
                 continue
-            seen.add(quality)
-            yield quality, stream
+
+            status, self.id, self.title, stream_data, hevc_stream_data = data
+            if status == self._STATUS_OFFLINE:
+                log.info("The channel is currently offline")
+                return
+
+            seen = set()
+            for quality, stream in [
+                *self._get_stream_data(stream_data, "h264"),
+                *self._get_stream_data(hevc_stream_data, "h265"),
+            ]:
+                if quality in seen:
+                    continue
+                seen.add(quality)
+                yield quality, stream
+            if seen:
+                return
 
     def _get_streams_video(self):
         self.id = self.match["id"]
@@ -234,19 +266,34 @@ class TikTok(Plugin):
                                         "statusCode": 0,
                                         "itemInfo": {
                                             "itemStruct": {
+                                                "id": str,
                                                 "author": {
                                                     "uniqueId": str,
                                                 },
                                                 "video": {
-                                                    "downloadAddr": validate.url(),
+                                                    "bitrateInfo": [
+                                                        validate.all(
+                                                            {
+                                                                "Bitrate": int,
+                                                                "PlayAddr": {
+                                                                    "UrlList": [validate.url()],
+                                                                },
+                                                            },
+                                                            validate.union_get(
+                                                                "Bitrate",
+                                                                ("PlayAddr", "UrlList", 0),
+                                                            ),
+                                                        ),
+                                                    ],
                                                 },
                                             },
                                         },
                                     },
                                     validate.get(("itemInfo", "itemStruct")),
                                     validate.union_get(
+                                        "id",
                                         ("author", "uniqueId"),
-                                        ("video", "downloadAddr"),
+                                        ("video", "bitrateInfo"),
                                     ),
                                     validate.transform(lambda d: (True, d)),
                                 ),
@@ -269,9 +316,13 @@ class TikTok(Plugin):
             log.error(data[1] or "The video is inaccessible")
             return
 
-        self.author, url = data[1]
+        self.id, self.author, vod_data = data[1]
 
-        return {"video": HTTPStream(self.session, url)}
+        return {
+            f"{bitrate // 1024}k": HTTPStream(self.session, url, headers={"Referer": self.url})
+            for bitrate, url in vod_data
+            if url
+        }
 
     def _get_streams(self):
         if self.matches["live"]:
