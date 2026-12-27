@@ -1,5 +1,24 @@
 # Changelog
 
+## streamlink 8.7.0 (2026-12-27)
+
+- Added: `--args-from-stdin` for piping CLI arguments via stdin ([#7195](https://github.com/streamlink/streamlink/pull/7195))
+- Fixed: named pipe streams on POSIX causing buffered write bursts on Python 3.14+ ([#7244](https://github.com/streamlink/streamlink/pull/7244))
+- Fixed: version check not using Streamlink's HTTP session ([#7186](https://github.com/streamlink/streamlink/pull/7186))
+- Fixed: `KeyError` in `update_qsd()` ([#7232](https://github.com/streamlink/streamlink/pull/7232))
+- Updated plugins:
+  - kick: fixed VODs ([#7228](https://github.com/streamlink/streamlink/pull/7228))
+  - la7tv: new plugin ([#7215](https://github.com/streamlink/streamlink/pull/7215))
+  - lnk: rewritten and fixed plugin ([#7229](https://github.com/streamlink/streamlink/pull/7229))
+  - sport1: new plugin ([#7233](https://github.com/streamlink/streamlink/pull/7233))
+  - tiktok: fixed live streams and VODs ([#7247](https://github.com/streamlink/streamlink/pull/7247))
+  - twitch: added `--twitch-auth-token=TOKEN` as an alias for `--twitch-api-header="Authorization=OAuth TOKEN"` ([#7196](https://github.com/streamlink/streamlink/pull/7196))
+  - vimeo: fixed API URL and switched to `player_embed_url` ([#7241](https://github.com/streamlink/streamlink/pull/7241))
+  - vkvideolive: fixed stream type values ([#7240](https://github.com/streamlink/streamlink/pull/7240))
+
+[Full changelog](https://github.com/streamlink/streamlink/compare/8.6.3...8.7.0)
+
+
 ## streamlink 8.6.3 (2026-10-29)
 
 - SECURITY: new minor release primarily for Streamlink's Windows / Linux AppImages builds, with `brotli 1.2.1` (via uv.lock) ([`CVE-2026-111497`](https://nvd.nist.gov/vuln/detail/CVE-2026-111497))
