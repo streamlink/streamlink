@@ -1,5 +1,7 @@
 import json
 
+from lxml import etree
+
 from streamlink.plugins.tiktok import TikTok
 from tests.plugins import PluginCanHandleUrl
 
@@ -28,11 +30,9 @@ def test_get_streams_live(session, requests_mock):
             "sdk_params": json.dumps({"VCodec": codec, "vbitrate": bitrate}),
         }
 
-    requests_mock.get(
-        TikTok._URL_API_LIVE,
-        json={
-            "statusCode": 0,
-            "data": {
+    payload = {
+        "LiveRoom": {
+            "liveRoomUserInfo": {
                 "liveRoom": {
                     "status": 2,
                     "streamId": "1234",
@@ -81,6 +81,15 @@ def test_get_streams_live(session, requests_mock):
                 },
             },
         },
+    }
+    root = etree.HTML("<!DOCTYPE html><html><body><script id=SIGI_STATE></script>")
+    script = root.find(".//script")
+    assert script is not None
+    script.text = json.dumps(payload)
+
+    requests_mock.get(
+        "https://www.tiktok.com/@LIVE/live",
+        content=etree.tostring(root),
     )
 
     plugin = TikTok(session, "https://www.tiktok.com/@LIVE/live")
@@ -102,11 +111,3 @@ def test_get_streams_live(session, requests_mock):
     ]
     assert streams["worst"] is streams["h265_sd"]
     assert streams["best"] is streams["h264_origin"]
-
-    request = requests_mock.request_history[0]
-    assert request.qs == {
-        "aid": ["1988"],
-        "sourcetype": ["54"],
-        "staletime": ["600000"],
-        "uniqueid": ["live"],
-    }
