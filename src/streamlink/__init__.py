@@ -18,5 +18,5 @@ from streamlink.session import Streamlink
 __title__ = "streamlink"
 __license__ = "Simplified BSD"
 __author__ = "Streamlink"
-__copyright__ = "Copyright 2026 Streamlink"
+__copyright__ = "Copyright 2027 Streamlink"
 __credits__ = ["https://github.com/streamlink/streamlink/blob/master/AUTHORS"]
